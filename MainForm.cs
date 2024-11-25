@@ -10,6 +10,7 @@ namespace ProductPriceChecker;
 public partial class MainForm : Form {
 	private readonly System.Windows.Forms.Timer refreshTimer = new();
 	private readonly System.Windows.Forms.Timer clockTimer   = new();
+	private readonly NotifyIcon trayIcon = new();
 
 	public MainForm() {
 		InitializeComponent();
@@ -31,6 +32,20 @@ public partial class MainForm : Form {
 			secondsUntilRefresh   = secondsUntilRefresh > 0 ? secondsUntilRefresh - 1 : 30 * 60;
 		};
 		clockTimer.Start();
+
+		trayIcon.Icon = SystemIcons.Application;
+        trayIcon.Visible = true;
+        trayIcon.DoubleClick += (_, _) => {
+            Show();
+            WindowState = FormWindowState.Normal;
+        };
+
+        Resize += (_, _) => {
+            if (WindowState == FormWindowState.Minimized) {
+                Hide();
+                trayIcon.ShowBalloonTip(1000, "ProductPriceChecker", "Application minimized to tray.", ToolTipIcon.Info);
+            }
+        };
 	}
 
 	private void InitializeComponent() {
